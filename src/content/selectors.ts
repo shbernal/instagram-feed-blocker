@@ -1,4 +1,4 @@
-import type { PageSection } from '../shared/settings'
+import type { NavSection, PageSection } from '../shared/settings'
 
 /**
  * One attribute per section, toggled on `<html>`. It is the only thing that
@@ -11,6 +11,28 @@ export const BLOCKED_SECTION_ATTRS: Record<PageSection, string> = {
   homeSuggestions: 'data-igfb-home-suggestions-blocked',
   explore: 'data-igfb-explore-blocked',
   reels: 'data-igfb-reels-blocked',
+}
+
+/**
+ * Set on `<html>` while a blocked section's navigation link is hidden. Unlike
+ * the section attributes these ignore the route, because the navigation is on
+ * every page.
+ */
+export const HIDDEN_NAV_LINK_ATTRS: Record<NavSection, string> = {
+  explore: 'data-igfb-explore-link-hidden',
+  reels: 'data-igfb-reels-link-hidden',
+}
+
+/**
+ * Each link sits in `div > span > div > a`, the span being the tooltip anchor,
+ * in the wide layout's side menu and the narrow layout's bar alike. Hiding the
+ * outer `div` takes the entry's slot with it. The `href` is exact, so a
+ * profile's own Reels tab at `/<user>/reels/` and Explore's sub-pages never
+ * match.
+ */
+export const NAV_LINK_SELECTORS: Record<NavSection, readonly string[]> = {
+  explore: ['div:has(> span > div > a[href="/explore/"])'],
+  reels: ['div:has(> span > div > a[href="/reels/"])'],
 }
 
 const MAIN = 'main[role="main"]'

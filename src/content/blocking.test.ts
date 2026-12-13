@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SETTINGS,
+  NAV_SECTIONS,
   PAGE_SECTIONS,
   type PageSection,
 } from '../shared/settings'
 import {
+  applyNavLinkHiding,
   applySectionBlocking,
   clearAllBlocking,
+  isNavLinkHidden,
   isSectionBlocked,
   setSectionBlocked,
 } from './blocking'
@@ -60,12 +63,36 @@ describe('applySectionBlocking', () => {
   })
 })
 
+describe('applyNavLinkHiding', () => {
+  const hiddenLinks = () => {
+    return NAV_SECTIONS.filter(isNavLinkHidden)
+  }
+
+  it('hides nothing while the setting is off', () => {
+    applyNavLinkHiding(DEFAULT_SETTINGS)
+
+    expect(hiddenLinks()).toEqual([])
+  })
+
+  it('hides the link of each blocked section once it is on', () => {
+    applyNavLinkHiding({ ...DEFAULT_SETTINGS, navLinks: true })
+
+    expect(hiddenLinks()).toEqual(['explore', 'reels'])
+
+    applyNavLinkHiding({ ...DEFAULT_SETTINGS, navLinks: true, reels: false })
+
+    expect(hiddenLinks()).toEqual(['explore'])
+  })
+})
+
 describe('section attributes', () => {
   it('are all removed by clearAllBlocking', () => {
     PAGE_SECTIONS.forEach(section => setSectionBlocked(section, true))
+    applyNavLinkHiding({ ...DEFAULT_SETTINGS, navLinks: true })
 
     clearAllBlocking()
 
     expect(blockedSections()).toEqual([])
+    expect(NAV_SECTIONS.filter(isNavLinkHidden)).toEqual([])
   })
 })

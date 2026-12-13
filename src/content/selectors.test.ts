@@ -11,9 +11,9 @@ import {
   REEL_BODY,
   REELS_BODY,
 } from '../test/fixtures/instagram'
-import { applySectionBlocking } from './blocking'
+import { applyNavLinkHiding, applySectionBlocking } from './blocking'
 import { buildBlockingCss, markBlockingReady } from './blockingStyles'
-import { SECTION_SELECTORS } from './selectors'
+import { NAV_LINK_SELECTORS, SECTION_SELECTORS } from './selectors'
 
 const render = (body: string) => {
   document.body.innerHTML = body
@@ -199,6 +199,45 @@ describe('Reels', () => {
   })
 })
 
+describe('navigation links', () => {
+  const linkMatches = (section: keyof typeof NAV_LINK_SELECTORS) => {
+    return NAV_LINK_SELECTORS[section].flatMap(selector => all(selector))
+  }
+
+  // Each match is the one slot wrapping the link, not a container of the
+  // whole menu.
+  it.each([
+    ['wide', HOME_BODY],
+    ['narrow', HOME_NARROW_BODY],
+  ])('covers the Explore and Reels entries of the %s layout', (_, body) => {
+    render(body)
+
+    for (const [section, href] of [
+      ['explore', '/explore/'],
+      ['reels', '/reels/'],
+    ] as const) {
+      const matches = linkMatches(section)
+      expect(matches).toHaveLength(1)
+      expect(matches[0].querySelectorAll('a')).toHaveLength(1)
+      expect(matches[0].contains(one(`a[href="${href}"]`))).toBe(true)
+    }
+  })
+
+  it('leaves Messages, posts and a profile Reels tab alone', () => {
+    for (const body of [HOME_BODY, PROFILE_BODY]) {
+      render(body)
+      const links = [...linkMatches('explore'), ...linkMatches('reels')]
+      const others = all(
+        'a[href="/direct/inbox/"], a[href^="/reels/post_"], a[href="/user_2/reels/"]',
+      )
+
+      others.forEach(other => {
+        expect(links.some(link => link.contains(other))).toBe(false)
+      })
+    }
+  })
+})
+
 describe('the generated stylesheet', () => {
   it('hides a blocked section and leaves its neighbours rendered', () => {
     render(HOME_BODY)
@@ -227,6 +266,22 @@ describe('the generated stylesheet', () => {
 
     expect(isRendered(one('main[role="main"] a[href^="/p/"]'))).toBe(false)
     expect(isRendered(one('input[aria-label="Search input"]'))).toBe(true)
+  })
+
+  it('hides the link of a blocked section only when asked to', () => {
+    render(HOME_BODY)
+    installStylesheet()
+    markBlockingReady()
+
+    applyNavLinkHiding({ ...DEFAULT_SETTINGS, explore: false })
+
+    expect(isRendered(one('a[href="/reels/"]'))).toBe(true)
+
+    applyNavLinkHiding({ ...DEFAULT_SETTINGS, explore: false, navLinks: true })
+
+    expect(isRendered(one('a[href="/reels/"]'))).toBe(false)
+    expect(isRendered(one('a[href="/explore/"]'))).toBe(true)
+    expect(isRendered(one('a[href="/direct/inbox/"]'))).toBe(true)
   })
 
   it('hides nothing on a route with no sections', () => {

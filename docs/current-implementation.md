@@ -29,6 +29,9 @@ and storage.
   `reels`.
 - `overlay` turns the in-page card on or off. It is not a section, so blocking
   all sections never changes it.
+- `navLinks` hides the menu link of each blocked section that has one, Explore
+  and Reels (`NAV_SECTIONS`). It is off by default and, like `overlay`, not a
+  section.
 - `active` is recomputed from the sections on every write and never read from
   storage as a choice.
 - `normalizeSettings` returns an explicit object literal. A field left out of it
@@ -55,7 +58,8 @@ reaches both paths toggles once.
 ## Popup
 
 `src/popup/App.tsx` reads settings, writes the normalized copy back, and shows a
-master switch, one switch per section grouped by page, and the overlay switch.
+master switch, one switch per section grouped by page, and the overlay and
+menu-link switches.
 Each change goes to storage and to the active tab as `updateSettings`. The
 content script also follows storage changes, so a tab that misses the message
 still updates.
@@ -157,6 +161,14 @@ clearing it is the whole restore.
 
 Because the hiding is CSS, anything Instagram mounts later is hidden as it
 mounts, on any route, with no re-query.
+
+Menu links work the same way with their own attributes, such as
+`data-igfb-reels-link-hidden`, and their own table, `NAV_LINK_SELECTORS`. These
+ignore the route, because the menu is on every page: with `navLinks` on and
+Reels blocked, the Reels link is gone from Messages too. Each selector hides the
+`div > span > div > a` slot around one exact `href`, in the wide layout's side
+menu and the narrow layout's bar. A profile's own Reels tab is
+`/<user>/reels/` and never matches. The curtain does not cover menu links.
 
 `src/content/blockingStyles.ts` generates `blocking.css` from
 `SECTION_SELECTORS`. `tests/blocking-css.test.ts` fails if the checked-in file

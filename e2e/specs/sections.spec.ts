@@ -119,6 +119,26 @@ test('hides the Reels player but not the navigation', async ({
   await expect(page.locator('a[href="/direct/inbox/"]').first()).toBeVisible()
 })
 
+test('hides menu links to blocked pages on any route when asked', async ({
+  clearSettings,
+  seedSettings,
+  newInstagramPage,
+}) => {
+  await clearSettings()
+  await seedSettings(only('reels'))
+
+  const page = await newInstagramPage()
+  await page.goto(`${INSTAGRAM}/direct/inbox/`)
+
+  const reelsLink = page.locator('a[href="/reels/"]').first()
+  await expect(reelsLink).toBeVisible()
+
+  await seedSettings({ ...only('reels'), navLinks: true })
+
+  await expect(reelsLink).toBeHidden()
+  await expect(page.locator(THREAD_LIST)).toBeVisible()
+})
+
 test('leaves intentional pages untouched with every section on', async ({
   clearSettings,
   seedSettings,

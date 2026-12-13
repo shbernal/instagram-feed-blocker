@@ -11,6 +11,7 @@ import App from './App'
 const NOTHING_BLOCKED: ExtensionSettings = {
   active: false,
   overlay: true,
+  navLinks: false,
   homeFeed: false,
   homeStories: false,
   homeSuggestions: false,
@@ -21,6 +22,7 @@ const NOTHING_BLOCKED: ExtensionSettings = {
 const EVERYTHING_BLOCKED: ExtensionSettings = {
   active: true,
   overlay: true,
+  navLinks: false,
   homeFeed: true,
   homeStories: true,
   homeSuggestions: true,
@@ -187,6 +189,18 @@ describe('toggling', () => {
     expect(toggle('Show overlay')).not.toBeChecked()
     expect(toggle('Block all sections')).toBeChecked()
     expect(storedSettings()).toEqual({ ...EVERYTHING_BLOCKED, overlay: false })
+  })
+
+  it('switches the menu links without touching any section', async () => {
+    getChromeMock().storage.local.seed({
+      [SETTINGS_STORAGE_KEY]: EVERYTHING_BLOCKED,
+    })
+    render(<App />)
+
+    await user.click(toggle('Hide menu links to blocked pages'))
+
+    expect(toggle('Hide menu links to blocked pages')).toBeChecked()
+    expect(storedSettings()).toEqual({ ...EVERYTHING_BLOCKED, navLinks: true })
   })
 
   it('leaves the overlay alone from the master toggle', async () => {

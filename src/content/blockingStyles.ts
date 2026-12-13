@@ -1,5 +1,10 @@
-import { PAGE_SECTIONS } from '../shared/settings'
-import { BLOCKED_SECTION_ATTRS, SECTION_SELECTORS } from './selectors'
+import { NAV_SECTIONS, PAGE_SECTIONS } from '../shared/settings'
+import {
+  BLOCKED_SECTION_ATTRS,
+  HIDDEN_NAV_LINK_ATTRS,
+  NAV_LINK_SELECTORS,
+  SECTION_SELECTORS,
+} from './selectors'
 
 /**
  * Set on `<html>` once the content script has read settings and applied them.
@@ -44,16 +49,23 @@ export const getCurtainSelectors = () => {
   )
 }
 
-const sectionRule = (section: (typeof PAGE_SECTIONS)[number]) => {
-  const attribute = BLOCKED_SECTION_ATTRS[section]
-  const selectors = SECTION_SELECTORS[section]
+// `!important` because Instagram's own rules are author origin too. An inline
+// `display` set by Instagram would still win, silently, so that is the first
+// thing to check if a section ever stops hiding.
+const hideRule = (attribute: string, targets: readonly string[]) => {
+  const selectors = targets
     .map(selector => `html[${attribute}] ${selector}`)
     .join(',\n')
 
-  // `!important` because Instagram's own rules are author origin too. An
-  // inline `display` set by Instagram would still win, silently, so that is
-  // the first thing to check if a section ever stops hiding.
   return `${selectors} {\n  display: none !important;\n}`
+}
+
+const sectionRule = (section: (typeof PAGE_SECTIONS)[number]) => {
+  return hideRule(BLOCKED_SECTION_ATTRS[section], SECTION_SELECTORS[section])
+}
+
+const navLinkRule = (section: (typeof NAV_SECTIONS)[number]) => {
+  return hideRule(HIDDEN_NAV_LINK_ATTRS[section], NAV_LINK_SELECTORS[section])
 }
 
 export const buildBlockingCss = () => {
@@ -75,7 +87,8 @@ export const buildBlockingCss = () => {
  * backstop, not decoration: if the content script never runs, the curtain
  * lifts itself instead of leaving Instagram blank.
  *
- * The rest hide a section while its attribute is set on <html>.
+ * The rest hide a section, or a blocked section's navigation link, while its
+ * attribute is set on <html>.
  */
 
 @keyframes ${LIFT_ANIMATION} {
@@ -92,6 +105,8 @@ ${curtain} {
 }
 
 ${PAGE_SECTIONS.map(sectionRule).join('\n\n')}
+
+${NAV_SECTIONS.map(navLinkRule).join('\n\n')}
 `
 }
 

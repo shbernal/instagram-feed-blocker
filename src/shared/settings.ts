@@ -3,6 +3,7 @@ export const SETTINGS_STORAGE_KEY = 'extensionSettings'
 export type ExtensionSettings = {
   active: boolean
   overlay: boolean
+  navLinks: boolean
   homeFeed: boolean
   homeStories: boolean
   homeSuggestions: boolean
@@ -17,9 +18,9 @@ export type PageSection =
   | 'explore'
   | 'reels'
 
-// `overlay` is a setting but deliberately not a section: everything below that
-// iterates this list treats each member as blockable, so listing it here would
-// make "Block all sections" switch the in-page card off too.
+// `overlay` and `navLinks` are settings but deliberately not sections:
+// everything below that iterates this list treats each member as blockable, so
+// listing them here would make "Block all sections" switch them too.
 export const PAGE_SECTIONS: readonly PageSection[] = [
   'homeFeed',
   'homeStories',
@@ -28,9 +29,16 @@ export const PAGE_SECTIONS: readonly PageSection[] = [
   'reels',
 ]
 
+// The sections with their own link in Instagram's navigation. `navLinks`
+// hides the link of each one that is blocked.
+export type NavSection = 'explore' | 'reels'
+
+export const NAV_SECTIONS: readonly NavSection[] = ['explore', 'reels']
+
 export const DEFAULT_SETTINGS: ExtensionSettings = {
   active: true,
   overlay: true,
+  navLinks: false,
   homeFeed: true,
   homeStories: true,
   homeSuggestions: true,
@@ -95,6 +103,7 @@ export const normalizeSettings = (
   return syncActiveWithPages({
     active: fallback.active,
     overlay: readBoolean(value.overlay, fallback.overlay),
+    navLinks: readBoolean(value.navLinks, fallback.navLinks),
     homeFeed: readBoolean(value.homeFeed, fallback.homeFeed),
     homeStories: readBoolean(value.homeStories, fallback.homeStories),
     homeSuggestions: readBoolean(
