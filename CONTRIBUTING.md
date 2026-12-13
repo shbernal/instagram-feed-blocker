@@ -47,6 +47,9 @@ pnpm format && pnpm lint && pnpm typecheck && pnpm test:coverage &&
 - `pnpm e2e:real` needs a signed-in Instagram profile, which
   [docs/testing.md](./docs/testing.md) explains how to set up. It is the only
   check that notices Instagram changing its markup.
+- The repository holds no credentials. Commands that need one run as `mise`
+  tasks that pass it from fnox; see
+  [Local credentials](./docs/ci-release-flow.md#local-credentials).
 - Nothing runs the Firefox package automatically. Use `pnpm dev:firefox` and
   the manual checklist in [docs/testing.md](./docs/testing.md).
 - `pnpm icons` and `pnpm icons --check` need `rsvg-convert`.

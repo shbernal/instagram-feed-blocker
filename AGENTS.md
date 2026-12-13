@@ -9,11 +9,11 @@ Firefox.
   - The full gate, for any change to `src/`, `e2e/`, the manifest or config:
     `pnpm format && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm e2e && pnpm lint:firefox`
   - `pnpm e2e:real` after changing a selector or a fixture, with a session from
-    `pnpm e2e:real:setup`
+    `mise run e2e:real:setup`
   - `UPDATE_BLOCKING_CSS=1 pnpm test` after changing `SECTION_SELECTORS`
   - `pnpm icons` after changing `store/logo.svg`, judged at 16px
   - `pnpm store:shots` after a visible change, then copy by eye into
-    `store/screenshots/`; `pnpm publish:amo --plan` to see what AMO would get
+    `store/screenshots/`; `mise run amo -- --plan` to see what AMO would get
 
 - Key documentation
   - [docs/current-implementation.md](docs/current-implementation.md): routes,
@@ -41,8 +41,8 @@ Firefox.
   - Reels hiding, media and the card key on what is mounted in the page, never
     on the address. Instagram can leave `/reels/<id>/` in the address bar over
     Messages.
-  - `.e2e/` holds a live Instagram session and `.env` holds its credentials.
-    Neither is ever committed.
+  - `.e2e/` holds a live Instagram session and is never committed. The
+    repository holds no credentials: `mise.toml` tasks pass them from fnox.
   - The coverage floor in `vitest.config.ts` only moves up.
   - The mark never uses Instagram's camera glyph. It does wear their gradient,
     a deliberate call with store rejection as its known cost.

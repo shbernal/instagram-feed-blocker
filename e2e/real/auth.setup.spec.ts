@@ -18,11 +18,6 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' })
 const POLL_MS = 2_000
 const SIGN_IN_TIMEOUT_MS = 15 * 60_000
 
-const envPath = path.resolve(process.cwd(), '.env')
-if (fs.existsSync(envPath)) {
-  process.loadEnvFile(envPath)
-}
-
 const relative = (target: string) => path.relative(process.cwd(), target)
 
 const usernameInput = (page: Page) =>
