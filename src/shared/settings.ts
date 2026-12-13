@@ -4,6 +4,7 @@ export type ExtensionSettings = {
   active: boolean
   overlay: boolean
   navLinks: boolean
+  followingFeed: boolean
   homeFeed: boolean
   homeStories: boolean
   homeSuggestions: boolean
@@ -18,9 +19,10 @@ export type PageSection =
   | 'explore'
   | 'reels'
 
-// `overlay` and `navLinks` are settings but deliberately not sections:
-// everything below that iterates this list treats each member as blockable, so
-// listing them here would make "Block all sections" switch them too.
+// `overlay`, `navLinks` and `followingFeed` are settings but deliberately not
+// sections: everything below that iterates this list treats each member as
+// blockable, so listing them here would make "Block all sections" switch them
+// too.
 export const PAGE_SECTIONS: readonly PageSection[] = [
   'homeFeed',
   'homeStories',
@@ -35,10 +37,15 @@ export type NavSection = 'explore' | 'reels'
 
 export const NAV_SECTIONS: readonly NavSection[] = ['explore', 'reels']
 
+// `followingFeed` exempts the Following and Favorites feeds from the Home feed
+// block. Both list only accounts the user chose, with no suggested posts. The
+// stories tray and suggestions keep their own switches there.
+
 export const DEFAULT_SETTINGS: ExtensionSettings = {
   active: true,
   overlay: true,
   navLinks: false,
+  followingFeed: false,
   homeFeed: true,
   homeStories: true,
   homeSuggestions: true,
@@ -104,6 +111,7 @@ export const normalizeSettings = (
     active: fallback.active,
     overlay: readBoolean(value.overlay, fallback.overlay),
     navLinks: readBoolean(value.navLinks, fallback.navLinks),
+    followingFeed: readBoolean(value.followingFeed, fallback.followingFeed),
     homeFeed: readBoolean(value.homeFeed, fallback.homeFeed),
     homeStories: readBoolean(value.homeStories, fallback.homeStories),
     homeSuggestions: readBoolean(

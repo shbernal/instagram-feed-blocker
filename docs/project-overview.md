@@ -13,7 +13,9 @@ you scrolling and leaves alone the parts you open on purpose.
 | Explore     | `/explore/` | the grid and its tabs                                          | grid previews |
 | Reels       | `/reels/`   | the Reels tab player                                           | the player    |
 
-Each section has its own switch, and all of them start on.
+Each section has its own switch, and all of them start on. A separate switch,
+off by default, keeps the posts on the Following and Favorites feeds
+(`/?variant=following`, `/?variant=favorites`) while the Home feed is blocked.
 
 The extension never touches Messages, search, notifications, profiles, a post
 or reel opened from a link, creating a post, or settings. Explore's search box

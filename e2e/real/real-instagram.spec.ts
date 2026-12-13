@@ -162,3 +162,79 @@ test('leaves a shared reel and a post untouched', async ({
     await expect(page.locator(OVERLAY), path).toHaveCount(0)
   }
 })
+
+test('allows the Following feed and keeps For you blocked', async ({
+  newRealInstagramPage,
+  seedSettings,
+}, testInfo) => {
+  await seedSettings({ ...DEFAULT_SETTINGS, followingFeed: true })
+  const page = await newRealInstagramPage()
+  await visit(page, '/')
+  await assertSignedIn(page)
+
+  await expect(page.locator(ARTICLE).first()).toBeAttached()
+  await expect(page.locator(ARTICLE).first()).toBeHidden()
+
+  await page.getByRole('link', { name: 'Open the Following feed' }).click()
+
+  await expect(page).toHaveURL(`${INSTAGRAM}/?variant=following`)
+  await expect(page.locator(ARTICLE).first()).toBeVisible()
+  await expect(page.locator('[data-pagelet="story_tray"]')).toBeHidden()
+  await expect(page.locator(OVERLAY)).toHaveCount(0)
+  await checkpoint(page, testInfo, '07-following-allowed')
+
+  // Instagram switches tabs client-side, changing only the query string.
+  await page.getByRole('tab', { name: 'For you' }).click()
+
+  await expect
+    .poll(() => new URL(page.url()).search)
+    .not.toContain('variant=following')
+  await expect(page.locator(ARTICLE).first()).toBeHidden()
+  await expect(page.locator(OVERLAY)).toContainText('Block Home feed')
+
+  await page.goBack()
+
+  await expect(page).toHaveURL(`${INSTAGRAM}/?variant=following`)
+  await expect(page.locator(ARTICLE).first()).toBeVisible()
+})
+
+test('hides the narrow layout For you dropdown with the feed', async ({
+  newRealInstagramPage,
+}, testInfo) => {
+  const page = await newRealInstagramPage()
+  await page.setViewportSize({ width: 700, height: 900 })
+  await visit(page, '/')
+  await assertSignedIn(page)
+
+  const dropdown = page.locator(
+    'nav header h1:has([role="button"][aria-haspopup="menu"])',
+  )
+  await expect(dropdown).toBeAttached()
+  await expect(dropdown).toBeHidden()
+  await expect(page.locator(ARTICLE).first()).toBeHidden()
+  await checkpoint(page, testInfo, '08-narrow-home-blocked')
+})
+
+test('hides menu links to blocked pages in both layouts', async ({
+  newRealInstagramPage,
+  seedSettings,
+}, testInfo) => {
+  await seedSettings({ ...DEFAULT_SETTINGS, navLinks: true })
+  const page = await newRealInstagramPage()
+  await visit(page, '/direct/inbox/')
+  await assertSignedIn(page)
+
+  for (const width of [1280, 700]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(page.locator('a[href="/direct/inbox/"]').first()).toBeVisible()
+
+    for (const href of ['/explore/', '/reels/']) {
+      const links = page.locator(`a[href="${href}"]`)
+      await expect(links.first(), `${href} at ${width}px`).toBeAttached()
+      for (const link of await links.all()) {
+        await expect(link, `${href} at ${width}px`).toBeHidden()
+      }
+    }
+    await checkpoint(page, testInfo, `09-menu-links-hidden-${width}`)
+  }
+})

@@ -3,7 +3,11 @@ import { test, expect } from '../fixtures/extension'
 import { EVERYTHING_BLOCKED, NOTHING_BLOCKED, only } from '../fixtures/settings'
 import { expectUncovered } from '../fixtures/visibility'
 import { BLOCKED_SECTION_ATTRS } from '../../src/content/selectors'
-import { DIRECT_BODY, REELS_BODY } from '../../src/test/fixtures/instagram'
+import {
+  DIRECT_BODY,
+  HOME_BODY,
+  REELS_BODY,
+} from '../../src/test/fixtures/instagram'
 
 const INSTAGRAM = 'https://www.instagram.com'
 
@@ -137,6 +141,38 @@ test('hides menu links to blocked pages on any route when asked', async ({
 
   await expect(reelsLink).toBeHidden()
   await expect(page.locator(THREAD_LIST)).toBeVisible()
+})
+
+test('allows the Following feed when asked, and only that', async ({
+  clearSettings,
+  seedSettings,
+  newInstagramPage,
+}) => {
+  await clearSettings()
+  await seedSettings(EVERYTHING_BLOCKED)
+
+  const page = await newInstagramPage()
+  await page.goto(`${INSTAGRAM}/?variant=following`)
+
+  await expect(page.locator(ARTICLE).first()).toBeHidden()
+
+  await seedSettings({ ...EVERYTHING_BLOCKED, followingFeed: true })
+
+  await expect(page.locator(ARTICLE).first()).toBeVisible()
+  await expect(page.locator(STORY_TRAY)).toBeHidden()
+  await expect(page.locator(SEE_ALL)).toBeHidden()
+  await expect(page.locator('#igfb-overlay')).toHaveCount(0)
+
+  await navigateClientSide(page, '/', HOME_BODY)
+
+  await expect(page.locator(ARTICLE).first()).toBeHidden()
+  const link = page.getByRole('link', { name: 'Open the Following feed' })
+  await expect(link).toBeVisible()
+
+  await link.click()
+
+  await expect(page).toHaveURL(`${INSTAGRAM}/?variant=following`)
+  await expect(page.locator(ARTICLE).first()).toBeVisible()
 })
 
 test('leaves intentional pages untouched with every section on', async ({

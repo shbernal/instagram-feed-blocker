@@ -61,11 +61,24 @@ const REAPPLY_DELAY_MS = 100
 let settings: ExtensionSettings = { ...DEFAULT_SETTINGS }
 let toggleShortcut: ParsedShortcut | null = resolveToggleShortcut(undefined)
 let routeSections: readonly PageSection[] = []
-let appliedPathname: string | null = null
+let appliedLocation: string | null = null
 let observer: MutationObserver | null = null
 let reapplyTimeoutId: number | null = null
 let readyFallbackTimeoutId: number | null = null
 let lastShortcutToggleAt = 0
+
+// The route the page is on: the pathname, plus the query string, which tells
+// For you apart from the Following feed on Home.
+const currentLocation = () => {
+  return window.location.pathname + window.location.search
+}
+
+const routeOptions = () => {
+  return {
+    search: window.location.search,
+    followingFeed: settings.followingFeed,
+  }
+}
 
 const getNavigation = () => {
   return (window as unknown as { navigation?: NavigationEvents }).navigation
@@ -101,7 +114,10 @@ const saveSettings = (nextSettings: ExtensionSettings) => {
 }
 
 const setPrimarySectionBlocked = (blocked: boolean) => {
-  const section = getRoutePrimarySection(window.location.pathname)
+  const section = getRoutePrimarySection(
+    window.location.pathname,
+    routeOptions(),
+  )
   if (section === null) {
     return
   }
@@ -125,7 +141,10 @@ const overlayHandlers: OverlayHandlers = {
 // page. That keeps it off Messages under Instagram's stale `/reels/<id>/` URL,
 // off Explore while search is in use, and away until Instagram has rendered.
 const syncOverlay = () => {
-  const section = getRoutePrimarySection(window.location.pathname)
+  const section = getRoutePrimarySection(
+    window.location.pathname,
+    routeOptions(),
+  )
   const onPage =
     section !== null &&
     SECTION_SELECTORS[section].some(
@@ -141,8 +160,7 @@ const syncOverlay = () => {
 }
 
 function applyCurrentSettings() {
-  const pathname = window.location.pathname
-  const sections = getRouteSections(pathname)
+  const sections = getRouteSections(window.location.pathname, routeOptions())
 
   // A transparent route overlays the page it was opened from, which is still
   // mounted underneath, so the sections that page had stay as they were.
@@ -150,7 +168,7 @@ function applyCurrentSettings() {
     routeSections = sections
   }
 
-  appliedPathname = pathname
+  appliedLocation = currentLocation()
   applySectionBlocking(settings, routeSections)
   applyNavLinkHiding(settings)
   syncSectionMedia(PAGE_SECTIONS.filter(isSectionBlocked))
@@ -190,7 +208,7 @@ const scheduleApply = () => {
 }
 
 const toggleCurrentPageBlock = () => {
-  const sections = getRouteSections(window.location.pathname)
+  const sections = getRouteSections(window.location.pathname, routeOptions())
   if (sections === null || sections.length === 0) {
     return false
   }
@@ -298,14 +316,14 @@ const onNavigation = () => {
 
 const setupObserver = () => {
   observer = new MutationObserver(mutations => {
-    if (window.location.pathname !== appliedPathname) {
+    if (currentLocation() !== appliedLocation) {
       scheduleApply()
       return
     }
 
     // Hiding is CSS and needs nothing from here. What does is a video to
     // silence, or the card's target, appearing where a route has sections;
-    // routes without any only care whether the route moved.
+    // routes without any only care whether the address moved.
     if (
       routeSections.length > 0 &&
       mutations.some(mutation => mutation.addedNodes.length > 0)

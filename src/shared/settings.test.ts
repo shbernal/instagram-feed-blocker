@@ -14,6 +14,7 @@ const NOTHING_BLOCKED: ExtensionSettings = {
   active: false,
   overlay: true,
   navLinks: false,
+  followingFeed: false,
   homeFeed: false,
   homeStories: false,
   homeSuggestions: false,
@@ -28,6 +29,7 @@ describe('DEFAULT_SETTINGS', () => {
     })
     expect(DEFAULT_SETTINGS.overlay).toBe(true)
     expect(DEFAULT_SETTINGS.navLinks).toBe(false)
+    expect(DEFAULT_SETTINGS.followingFeed).toBe(false)
     expect(DEFAULT_SETTINGS.active).toBe(true)
   })
 })
@@ -71,6 +73,29 @@ describe('normalizeSettings', () => {
     ).toBe(true)
   })
 
+  // What 0.0.3 stored, before `navLinks` and `followingFeed` existed.
+  it('gives an older stored shape the new options, switched off', () => {
+    const stored = {
+      active: true,
+      overlay: false,
+      homeFeed: true,
+      homeStories: false,
+      homeSuggestions: true,
+      explore: true,
+      reels: false,
+    }
+
+    expect(normalizeSettings(stored)).toEqual({
+      ...stored,
+      navLinks: false,
+      followingFeed: false,
+    })
+  })
+
+  it('keeps a stored Following feed choice', () => {
+    expect(normalizeSettings({ followingFeed: true }).followingFeed).toBe(true)
+  })
+
   it('drops fields the contract does not know', () => {
     expect(normalizeSettings({ ...DEFAULT_SETTINGS, feed: false })).toEqual(
       DEFAULT_SETTINGS,
@@ -103,6 +128,15 @@ describe('section helpers', () => {
     expect(setAllPages({ ...DEFAULT_SETTINGS, navLinks: true }, false)).toEqual(
       { ...NOTHING_BLOCKED, navLinks: true },
     )
+  })
+
+  it('never counts or changes the Following feed setting', () => {
+    expect(isAnyPageActive({ ...NOTHING_BLOCKED, followingFeed: true })).toBe(
+      false,
+    )
+    expect(
+      setAllPages({ ...DEFAULT_SETTINGS, followingFeed: true }, false),
+    ).toEqual({ ...NOTHING_BLOCKED, followingFeed: true })
   })
 
   it('recomputes active from the sections', () => {

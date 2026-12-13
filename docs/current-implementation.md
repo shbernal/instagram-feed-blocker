@@ -32,12 +32,16 @@ and storage.
 - `navLinks` hides the menu link of each blocked section that has one, Explore
   and Reels (`NAV_SECTIONS`). It is off by default and, like `overlay`, not a
   section.
+- `followingFeed` keeps the posts on Home's Following and Favorites feeds
+  while the Home feed is blocked. It is off by default and not a section.
 - `active` is recomputed from the sections on every write and never read from
   storage as a choice.
 - `normalizeSettings` returns an explicit object literal. A field left out of it
   is dropped on every read.
 
-There is no migration code, because no older settings shape was ever published.
+There is no migration code. A shape stored by an older version reads through
+`normalizeSettings`, which fills each missing option with its default, off for
+`navLinks` and `followingFeed`.
 
 Adding or removing a section touches the settings contract, `routes.ts`, both
 tables in `selectors.ts`, the popup, the card's labels and this doc.
@@ -58,25 +62,25 @@ reaches both paths toggles once.
 ## Popup
 
 `src/popup/App.tsx` reads settings, writes the normalized copy back, and shows a
-master switch, one switch per section grouped by page, and the overlay and
-menu-link switches.
+master switch, one switch per section grouped by page, the Following feed
+switch under Home, and the overlay and menu-link switches.
 Each change goes to storage and to the active tab as `updateSettings`. The
 content script also follows storage changes, so a tab that misses the message
 still updates.
 
 ## Routes
 
-`src/content/routes.ts` maps a pathname to the sections that may be hidden
-there. It ignores the query string, so the Following feed at
-`/?variant=following` counts as Home.
+`src/content/routes.ts` maps an address to the sections that may be hidden
+there. It reads the pathname, and on Home the `variant` query parameter.
 
-| Path                      | Sections                                     |
-| ------------------------- | -------------------------------------------- |
-| `/`                       | `homeFeed`, `homeStories`, `homeSuggestions` |
-| `/explore/` exactly       | `explore`                                    |
-| `/reels/`, `/reels/<id>/` | `reels`                                      |
-| `/stories/...`            | transparent                                  |
-| anything else             | none                                         |
+| Path                                        | Sections                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| `/`                                         | `homeFeed`, `homeStories`, `homeSuggestions`                        |
+| `/?variant=following`, `?variant=favorites` | as `/`, or `homeStories`, `homeSuggestions` with `followingFeed` on |
+| `/explore/` exactly                         | `explore`                                                           |
+| `/reels/`, `/reels/<id>/`                   | `reels`                                                             |
+| `/stories/...`                              | transparent                                                         |
+| anything else                               | none                                                                |
 
 The story viewer opens over Home, which stays mounted underneath, and closing it
 returns to `/`. A transparent route keeps whatever the previous route applied,
@@ -88,8 +92,15 @@ when clicked from the feed. Profiles and their Reels tab, the rest of
 `/explore/`, Messages and the notifications panel get nothing. The panel does
 not change the route at all.
 
-`getRoutePrimarySection` names the section the in-page card controls. It is the
-first section the route lists.
+The Following and Favorites feeds list only accounts the user follows or
+marked as favourites. On 2026-12-13 Following showed the stories tray and the
+For you and Following tabs, like For you, and no suggested posts. Switching
+tabs is a client-side navigation that changes only the query string. Without
+`followingFeed` both variants count as Home.
+
+`getRoutePrimarySection` names the section the in-page card controls: the
+Home feed, Explore or Reels, whichever the route lists. An allowed Following
+feed has none, so it gets no card.
 
 ## Selectors
 
@@ -211,12 +222,12 @@ route from three signals:
   observe it;
 - `popstate`, for back and forward;
 - a mutation observer on `document.documentElement` that compares the pathname
-  with the last applied one.
+  and query string with the last applied ones.
 
 The observer schedules at most one pass per 100ms. On a route with sections it
 also schedules a pass when nodes are added, because a newly mounted video needs
 silencing and the card needs its target. On a route without sections it only
-compares the pathname. Nothing polls on an interval.
+compares the address. Nothing polls on an interval.
 
 ## Media
 
@@ -254,7 +265,9 @@ a blocked page. Once the switch is off, a Block button at the bottom centre
 turns it back on.
 
 - The card controls the route's primary section, which is the Home feed,
-  Explore or Reels. Stories and suggestions are popup settings. The keyboard
+  Explore or Reels. With `followingFeed` on, the Home feed card also links to
+  `/?variant=following`. The link loads the page, because the content script
+  cannot drive Instagram's router. Stories and suggestions are popup settings. The keyboard
   shortcut still toggles every section of the route.
 - It only appears when the primary section's targets are in the page. That
   keeps it off Messages under the stale Reels address, off Explore while

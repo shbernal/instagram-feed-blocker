@@ -153,6 +153,19 @@ function App() {
                   }
                 />
               ))}
+
+              {group.title === 'Home' && (
+                <Switch
+                  label="Allow the Following feed"
+                  checked={settings.followingFeed}
+                  onChange={() =>
+                    persistAndNotify({
+                      ...settings,
+                      followingFeed: !settings.followingFeed,
+                    })
+                  }
+                />
+              )}
             </div>
           ))}
 

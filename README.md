@@ -30,11 +30,17 @@ and muted.
 Messages, notifications, profiles, search, and a post or reel opened from a link
 are never touched.
 
+To keep up with the people you follow, turn on **Allow the Following feed**.
+The Following and Favorites feeds then show their posts, with no suggested posts
+and no ads, while For you stays blocked. The blocked Home page links straight to
+Following. Stories and suggestions keep their own switches there.
+
 ## Three ways to flip a switch
 
-**The popup.** A switch for everything, one per section, one to hide the
-in-page card, and one that also takes the Explore and Reels links out of
-Instagram's menu while those pages are blocked. That last one starts off.
+**The popup.** A switch for everything, one per section, one to allow the
+Following feed, one to hide the in-page card, and one that also takes the
+Explore and Reels links out of Instagram's menu while those pages are blocked.
+The Following and menu-link switches start off.
 
 **On the page.** A blocked page shows a card with its switch. Turn it off, and a
 small Block button at the bottom brings the block back.

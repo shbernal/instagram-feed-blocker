@@ -226,6 +226,67 @@ describe('following client-side navigation', () => {
   })
 })
 
+describe('the Following feed', () => {
+  const HOME_SECTIONS = ['homeFeed', 'homeStories', 'homeSuggestions']
+
+  it('blocks it like Home while the option is off', async () => {
+    visit('/?variant=following', HOME_BODY)
+    await loadContentScript()
+
+    expect(blockedSections()).toEqual(HOME_SECTIONS)
+    expect(document.getElementById(OVERLAY_ID)).not.toBeNull()
+  })
+
+  it('keeps its posts, with no card, when allowed', async () => {
+    visit('/?variant=following', HOME_BODY)
+    seedSettings({ followingFeed: true })
+    await loadContentScript()
+
+    expect(blockedSections()).toEqual(['homeStories', 'homeSuggestions'])
+    expect(document.getElementById(OVERLAY_ID)).toBeNull()
+  })
+
+  // Switching tabs on Home changes the query string and nothing else.
+  it('follows a switch between For you and Following', async () => {
+    vi.useFakeTimers()
+    visit('/', HOME_BODY)
+    seedSettings({ followingFeed: true })
+    await loadContentScript()
+
+    await navigateByHistory('/?variant=following')
+    vi.advanceTimersByTime(100)
+
+    expect(blockedSections()).toEqual(['homeStories', 'homeSuggestions'])
+
+    await navigateByHistory('/')
+    vi.advanceTimersByTime(100)
+
+    expect(blockedSections()).toEqual(HOME_SECTIONS)
+  })
+
+  it('applies the option from the popup on the page it is on', async () => {
+    visit('/?variant=favorites', HOME_BODY)
+    await loadContentScript()
+
+    sendRuntimeMessage({
+      action: 'updateSettings',
+      settings: { ...DEFAULT_SETTINGS, followingFeed: true },
+    })
+
+    expect(blockedSections()).toEqual(['homeStories', 'homeSuggestions'])
+  })
+
+  it('links the card on For you to the Following feed when allowed', async () => {
+    visit('/', HOME_BODY)
+    seedSettings({ followingFeed: true })
+    await loadContentScript()
+
+    expect(
+      screen.getByRole('link', { name: 'Open the Following feed' }),
+    ).toBeInTheDocument()
+  })
+})
+
 describe('settings updates', () => {
   it('follows a storage change from another surface', async () => {
     visit('/', HOME_BODY)

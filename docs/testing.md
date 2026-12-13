@@ -85,7 +85,8 @@ same way.
 fixture pages chosen by pathname, so the manifest match and the route table run
 the way they do on the site. The `fixture` query parameter picks a variant of a
 route without changing the path the route table sees: `?fixture=narrow` for
-Home and `?fixture=search` for Explore.
+Home and `?fixture=search` for Explore. Any other query string on `/`, such as
+`?variant=following`, gets the Home fixture.
 
 Two bits of test machinery live in that file.
 
@@ -159,7 +160,12 @@ that:
 - the Explore grid is hidden while search works and no grid video plays;
 - Reels hides its player with nothing playing, and Messages is usable right
   after leaving Reels, whatever the address says;
-- a shared reel and a post from Explore are left alone.
+- a shared reel and a post from Explore are left alone;
+- with `followingFeed` on, the card links to the Following feed, which keeps
+  its posts, and the For you tab blocks again without a reload;
+- the narrow layout's For you dropdown hides with the feed;
+- with `navLinks` on, the Explore and Reels links leave both the side menu and
+  the narrow bottom bar.
 
 Each test puts the default settings back when it finishes. Checkpoint
 screenshots go to `test-results/`.
