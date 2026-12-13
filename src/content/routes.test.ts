@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { getRoutePrimarySection, getRouteSections } from './routes'
+import {
+  getRoutePrimarySection,
+  getRouteSections,
+  isChosenAccountFeed,
+} from './routes'
 
 describe('getRoutePrimarySection', () => {
   it('names the section whose removal empties the page', () => {
@@ -57,5 +61,45 @@ describe('getRouteSections', () => {
   it('marks the story viewer as transparent', () => {
     expect(getRouteSections('/stories/some.user/')).toBeNull()
     expect(getRouteSections('/stories/some.user/3456/')).toBeNull()
+  })
+})
+
+describe('the Following feed', () => {
+  const ALLOWED = { followingFeed: true }
+
+  it('recognises the Following and Favorites feeds on Home only', () => {
+    expect(isChosenAccountFeed('/', '?variant=following')).toBe(true)
+    expect(isChosenAccountFeed('/', '?variant=favorites')).toBe(true)
+    expect(isChosenAccountFeed('/', '?variant=home')).toBe(false)
+    expect(isChosenAccountFeed('/', '')).toBe(false)
+    expect(isChosenAccountFeed('/explore/', '?variant=following')).toBe(false)
+  })
+
+  it('counts as Home while the option is off', () => {
+    expect(getRouteSections('/', { search: '?variant=following' })).toEqual([
+      'homeFeed',
+      'homeStories',
+      'homeSuggestions',
+    ])
+    expect(getRoutePrimarySection('/', { search: '?variant=following' })).toBe(
+      'homeFeed',
+    )
+  })
+
+  it('keeps its posts and loses only stories and suggestions when allowed', () => {
+    for (const search of ['?variant=following', '?variant=favorites']) {
+      expect(getRouteSections('/', { ...ALLOWED, search }), search).toEqual([
+        'homeStories',
+        'homeSuggestions',
+      ])
+      expect(getRoutePrimarySection('/', { ...ALLOWED, search })).toBeNull()
+    }
+  })
+
+  it('leaves For you blocked when allowed', () => {
+    expect(getRoutePrimarySection('/', ALLOWED)).toBe('homeFeed')
+    expect(
+      getRoutePrimarySection('/', { ...ALLOWED, search: '?variant=home' }),
+    ).toBe('homeFeed')
   })
 })

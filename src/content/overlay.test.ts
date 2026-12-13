@@ -36,6 +36,36 @@ describe('the blocked card', () => {
   })
 })
 
+describe('the Following feed link', () => {
+  const ALLOWED = { ...DEFAULT_SETTINGS, followingFeed: true }
+
+  it('links a blocked Home feed to the Following feed when allowed', () => {
+    renderOverlay(ALLOWED, handlers(), 'homeFeed')
+
+    expect(
+      screen.getByRole('link', { name: 'Open the Following feed' }),
+    ).toHaveAttribute('href', '/?variant=following')
+  })
+
+  it('stays off while the option is off, and off other pages', () => {
+    renderOverlay(DEFAULT_SETTINGS, handlers(), 'homeFeed')
+    expect(screen.queryByRole('link')).toBeNull()
+
+    renderOverlay(ALLOWED, handlers(), 'explore')
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('appears and goes as the option changes', () => {
+    renderOverlay(DEFAULT_SETTINGS, handlers(), 'homeFeed')
+    renderOverlay(ALLOWED, handlers(), 'homeFeed')
+    expect(screen.getByRole('link')).toBeInTheDocument()
+
+    renderOverlay(DEFAULT_SETTINGS, handlers(), 'homeFeed')
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(overlays()).toHaveLength(1)
+  })
+})
+
 describe('the block button', () => {
   it('offers to block an unblocked section', async () => {
     const callbacks = handlers()

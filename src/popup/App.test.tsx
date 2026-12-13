@@ -12,6 +12,7 @@ const NOTHING_BLOCKED: ExtensionSettings = {
   active: false,
   overlay: true,
   navLinks: false,
+  followingFeed: false,
   homeFeed: false,
   homeStories: false,
   homeSuggestions: false,
@@ -23,6 +24,7 @@ const EVERYTHING_BLOCKED: ExtensionSettings = {
   active: true,
   overlay: true,
   navLinks: false,
+  followingFeed: false,
   homeFeed: true,
   homeStories: true,
   homeSuggestions: true,
@@ -201,6 +203,24 @@ describe('toggling', () => {
 
     expect(toggle('Hide menu links to blocked pages')).toBeChecked()
     expect(storedSettings()).toEqual({ ...EVERYTHING_BLOCKED, navLinks: true })
+  })
+
+  it('allows the Following feed without touching any section', async () => {
+    getChromeMock().storage.local.seed({
+      [SETTINGS_STORAGE_KEY]: EVERYTHING_BLOCKED,
+    })
+    render(<App />)
+
+    expect(toggle('Allow the Following feed')).not.toBeChecked()
+
+    await user.click(toggle('Allow the Following feed'))
+
+    expect(toggle('Allow the Following feed')).toBeChecked()
+    expect(toggle('Block all sections')).toBeChecked()
+    expect(storedSettings()).toEqual({
+      ...EVERYTHING_BLOCKED,
+      followingFeed: true,
+    })
   })
 
   it('leaves the overlay alone from the master toggle', async () => {

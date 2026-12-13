@@ -5,6 +5,11 @@ export const OVERLAY_STYLE_ID = 'igfb-overlay-style'
 export const OVERLAY_TOGGLE_ID = 'igfb-overlay-toggle'
 export const OVERLAY_TOGGLE_LABEL_ID = 'igfb-overlay-toggle-label'
 export const OVERLAY_BLOCK_BUTTON_ID = 'igfb-overlay-block-button'
+export const OVERLAY_FOLLOWING_LINK_ID = 'igfb-overlay-following-link'
+
+// A full page load rather than a client-side route: the content script has no
+// hold on Instagram's router.
+export const FOLLOWING_FEED_HREF = '/?variant=following'
 
 // Callbacks are injected rather than imported so this module never depends on
 // the lifecycle module that owns the settings.
@@ -127,6 +132,24 @@ const OVERLAY_CSS = `
   outline-offset: 2px;
 }
 
+.igfb-following-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: #0f766e;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.igfb-following-link:hover {
+  text-decoration: underline;
+}
+
+.igfb-following-link:focus-visible {
+  outline: 2px solid #14b8a6;
+  outline-offset: 2px;
+}
+
 .igfb-block-button {
   appearance: none;
   min-height: 34px;
@@ -188,6 +211,10 @@ const OVERLAY_CSS = `
 
   .igfb-switch input:checked + .igfb-slider {
     background: #2dd4bf;
+  }
+
+  .igfb-following-link {
+    color: #2dd4bf;
   }
 
   .igfb-block-button {
@@ -263,7 +290,7 @@ const createElement = <Tag extends keyof HTMLElementTagNameMap>(
   return element
 }
 
-const buildBlockedMarkup = (overlay: HTMLElement) => {
+const buildBlockedMarkup = (overlay: HTMLElement, followingLink: boolean) => {
   const title = createElement('p', { className: 'igfb-title' })
   title.textContent = 'Instagram Feed Blocker'
 
@@ -284,6 +311,16 @@ const buildBlockedMarkup = (overlay: HTMLElement) => {
   row.append(label, toggle)
 
   overlay.replaceChildren(title, row)
+
+  if (followingLink) {
+    const link = createElement('a', {
+      id: OVERLAY_FOLLOWING_LINK_ID,
+      className: 'igfb-following-link',
+    })
+    link.href = FOLLOWING_FEED_HREF
+    link.textContent = 'Open the Following feed'
+    overlay.append(link)
+  }
 }
 
 const buildAvailableMarkup = (overlay: HTMLElement) => {
@@ -299,7 +336,8 @@ const buildAvailableMarkup = (overlay: HTMLElement) => {
 
 /**
  * A card with the section's switch while it is blocked, or a button to block
- * it again while it is not. Needs `<body>`, which does not exist yet at
+ * it again while it is not. A blocked Home feed also links to the Following
+ * feed when `followingFeed` allows it. Needs `<body>`, which does not exist yet at
  * `document_start`; the content script renders again once it does.
  */
 export const renderOverlay = (
@@ -316,7 +354,10 @@ export const renderOverlay = (
   ensureOverlayStyles()
 
   const blocked = settings[section]
+  const followingLink =
+    blocked && section === 'homeFeed' && settings.followingFeed
   const state = blocked ? 'blocked' : 'available'
+  const variant = followingLink ? `${state}-following` : state
   const label = `Block ${SECTION_LABELS[section]}`
 
   let overlay = document.getElementById(OVERLAY_ID)
@@ -326,12 +367,12 @@ export const renderOverlay = (
     document.body.appendChild(overlay)
   }
 
-  if (overlay.dataset.igfbState !== state) {
-    overlay.dataset.igfbState = state
+  if (overlay.dataset.igfbState !== variant) {
+    overlay.dataset.igfbState = variant
     overlay.className = `igfb-overlay-${state}`
 
     if (blocked) {
-      buildBlockedMarkup(overlay)
+      buildBlockedMarkup(overlay, followingLink)
     } else {
       buildAvailableMarkup(overlay)
     }

@@ -18,7 +18,9 @@ Each of the five sections is its own switch, so you can keep Explore and lose th
 
 Three ways to flip a switch: the popup, the card that appears on a blocked page, and Ctrl+Shift+9 (Command+Shift+9 on macOS) for the page you are on.
 
-An optional switch in the popup also takes the Explore and Reels links out of Instagram's menu while those pages are blocked, so there is nothing to click.
+Want the people you follow without the algorithm? Turn on "Allow the Following feed". Instagram's Following and Favorites feeds then show their posts, which carry no suggested posts or ads, while the For you feed stays blocked, and the blocked Home page links straight to Following.
+
+Another optional switch in the popup takes the Explore and Reels links out of Instagram's menu while those pages are blocked, so there is nothing to click.
 
 The page never flashes its feed before the block lands. The stylesheet is in place before Instagram renders anything.
 
