@@ -14,6 +14,7 @@ import {
   type ParsedShortcut,
 } from '../shared/shortcut'
 import {
+  applyNavLinkHiding,
   applySectionBlocking,
   clearAllBlocking,
   isSectionBlocked,
@@ -151,6 +152,7 @@ function applyCurrentSettings() {
 
   appliedPathname = pathname
   applySectionBlocking(settings, routeSections)
+  applyNavLinkHiding(settings)
   syncSectionMedia(PAGE_SECTIONS.filter(isSectionBlocked))
   syncOverlay()
 }

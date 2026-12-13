@@ -32,8 +32,9 @@ are never touched.
 
 ## Three ways to flip a switch
 
-**The popup.** A switch for everything, one per section, and one to hide the
-in-page card.
+**The popup.** A switch for everything, one per section, one to hide the
+in-page card, and one that also takes the Explore and Reels links out of
+Instagram's menu while those pages are blocked. That last one starts off.
 
 **On the page.** A blocked page shows a card with its switch. Turn it off, and a
 small Block button at the bottom brings the block back.

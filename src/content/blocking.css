@@ -12,7 +12,8 @@
  * backstop, not decoration: if the content script never runs, the curtain
  * lifts itself instead of leaving Instagram blank.
  *
- * The rest hide a section while its attribute is set on <html>.
+ * The rest hide a section, or a blocked section's navigation link, while its
+ * attribute is set on <html>.
  */
 
 @keyframes igfb-curtain-lift {
@@ -57,5 +58,13 @@ html[data-igfb-explore-blocked] main[role="main"] > div > div:has(a[href^="/p/"]
 }
 
 html[data-igfb-reels-blocked] main[role="main"]:has([data-virtualized] video) {
+  display: none !important;
+}
+
+html[data-igfb-explore-link-hidden] div:has(> span > div > a[href="/explore/"]) {
+  display: none !important;
+}
+
+html[data-igfb-reels-link-hidden] div:has(> span > div > a[href="/reels/"]) {
   display: none !important;
 }

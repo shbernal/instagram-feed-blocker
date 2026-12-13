@@ -13,6 +13,7 @@ import {
 const NOTHING_BLOCKED: ExtensionSettings = {
   active: false,
   overlay: true,
+  navLinks: false,
   homeFeed: false,
   homeStories: false,
   homeSuggestions: false,
@@ -21,11 +22,12 @@ const NOTHING_BLOCKED: ExtensionSettings = {
 }
 
 describe('DEFAULT_SETTINGS', () => {
-  it('blocks every section and shows the overlay', () => {
+  it('blocks every section, shows the overlay and keeps the menu links', () => {
     PAGE_SECTIONS.forEach(section => {
       expect(DEFAULT_SETTINGS[section]).toBe(true)
     })
     expect(DEFAULT_SETTINGS.overlay).toBe(true)
+    expect(DEFAULT_SETTINGS.navLinks).toBe(false)
     expect(DEFAULT_SETTINGS.active).toBe(true)
   })
 })
@@ -94,6 +96,13 @@ describe('section helpers', () => {
       overlay: false,
     })
     expect(setAllPages(DEFAULT_SETTINGS, false)).toEqual(NOTHING_BLOCKED)
+  })
+
+  it('never counts or changes the navigation link setting', () => {
+    expect(isAnyPageActive({ ...NOTHING_BLOCKED, navLinks: true })).toBe(false)
+    expect(setAllPages({ ...DEFAULT_SETTINGS, navLinks: true }, false)).toEqual(
+      { ...NOTHING_BLOCKED, navLinks: true },
+    )
   })
 
   it('recomputes active from the sections', () => {

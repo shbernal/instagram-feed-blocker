@@ -3,6 +3,7 @@ import type { ExtensionSettings, PageSection } from '../../src/shared/settings'
 export const NOTHING_BLOCKED: ExtensionSettings = {
   active: false,
   overlay: true,
+  navLinks: false,
   homeFeed: false,
   homeStories: false,
   homeSuggestions: false,
@@ -13,6 +14,7 @@ export const NOTHING_BLOCKED: ExtensionSettings = {
 export const EVERYTHING_BLOCKED: ExtensionSettings = {
   active: true,
   overlay: true,
+  navLinks: false,
   homeFeed: true,
   homeStories: true,
   homeSuggestions: true,

@@ -166,6 +166,14 @@ function App() {
                 persistAndNotify({ ...settings, overlay: !settings.overlay })
               }
             />
+
+            <Switch
+              label="Hide menu links to blocked pages"
+              checked={settings.navLinks}
+              onChange={() =>
+                persistAndNotify({ ...settings, navLinks: !settings.navLinks })
+              }
+            />
           </div>
         </div>
       </div>
