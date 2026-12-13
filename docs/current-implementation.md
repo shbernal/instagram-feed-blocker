@@ -92,13 +92,13 @@ first section the route lists.
 `src/content/selectors.ts` holds two tables. `SECTION_SELECTORS` says what each
 section hides, and `SECTION_MEDIA_SELECTORS` says which videos it silences.
 
-| Section           | Hides                                                                                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `homeFeed`        | `main[role="main"] div:has(> [role="tablist"])`, `main[role="main"] div:has(> div > div > div > article)`, `main[role="main"] article`               |
-| `homeStories`     | `[data-pagelet="story_tray"]`                                                                                                                        |
-| `homeSuggestions` | `main[role="main"] div:has(> div > div > div > a[href="/explore/people/"])`                                                                          |
-| `explore`         | `main[role="main"] > div > div:has(> div > [role="tablist"]):not(:has(input))`, `main[role="main"] > div > div:has(a[href^="/p/"]):not(:has(input))` |
-| `reels`           | `main[role="main"]:has([data-virtualized] video)`                                                                                                    |
+| Section           | Hides                                                                                                                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `homeFeed`        | `main[role="main"] div:has(> [role="tablist"])`, `nav header h1:has([role="button"][aria-haspopup="menu"])`, `main[role="main"] div:has(> div > div > div > article)`, `main[role="main"] article` |
+| `homeStories`     | `[data-pagelet="story_tray"]`                                                                                                                                                                      |
+| `homeSuggestions` | `main[role="main"] div:has(> div > div > div > a[href="/explore/people/"])`                                                                                                                        |
+| `explore`         | `main[role="main"] > div > div:has(> div > [role="tablist"]):not(:has(input))`, `main[role="main"] > div > div:has(a[href^="/p/"]):not(:has(input))`                                               |
+| `reels`           | `main[role="main"]:has([data-virtualized] video)`                                                                                                                                                  |
 
 No selector names a class. Instagram's class names are atomic and change with
 every build. The anchors are landmarks, roles, `data-pagelet`,
@@ -116,7 +116,8 @@ What each one relies on:
   the footer. Only the suggestions block goes, found through its See all link
   four levels down. The rail disappears below about 1100px.
 - Home, narrow layout, below about 768px. There are no tabs. A For you dropdown
-  and a search box sit in a header outside `main` and stay visible.
+  and a search box sit in a header above `main`. The dropdown goes with the
+  feed, found as the header's `h1` holding a menu button. The search box stays.
 - Explore. `main > div` holds three slots: search, tabs and the grid. Focusing
   the search box collapses them into one slot with the input, its own tabs and
   the results. `:not(:has(input))` keeps search usable while the grid is

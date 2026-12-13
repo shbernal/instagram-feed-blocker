@@ -32,9 +32,11 @@ const MAIN = 'main[role="main"]'
  */
 export const SECTION_SELECTORS: Record<PageSection, readonly string[]> = {
   homeFeed: [
-    // The For you / Following tabs. Only the wide layout has them; below about
-    // 767px the switch is a dropdown in a header outside `main`.
+    // The For you / Following tabs, in the wide layout.
     `${MAIN} div:has(> [role="tablist"])`,
+    // The same switch below about 767px: a dropdown in the header above
+    // `main`. The search box beside it stays.
+    'nav header h1:has([role="button"][aria-haspopup="menu"])',
     // The feed wrapper, three levels above the posts. It also holds the
     // infinite-scroll loader, so hiding it stops a hidden feed paging in.
     `${MAIN} div:has(> div > div > div > article)`,

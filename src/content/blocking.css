@@ -23,6 +23,7 @@
 }
 
 html:not([data-igfb-ready]) main[role="main"] div:has(> [role="tablist"]),
+html:not([data-igfb-ready]) nav header h1:has([role="button"][aria-haspopup="menu"]),
 html:not([data-igfb-ready]) main[role="main"] div:has(> div > div > div > article),
 html:not([data-igfb-ready]) main[role="main"] article,
 html:not([data-igfb-ready]) [data-pagelet="story_tray"],
@@ -36,6 +37,7 @@ html:not([data-igfb-ready]) main[role="main"]:has([data-virtualized] video) {
 }
 
 html[data-igfb-home-feed-blocked] main[role="main"] div:has(> [role="tablist"]),
+html[data-igfb-home-feed-blocked] nav header h1:has([role="button"][aria-haspopup="menu"]),
 html[data-igfb-home-feed-blocked] main[role="main"] div:has(> div > div > div > article),
 html[data-igfb-home-feed-blocked] main[role="main"] article {
   display: none !important;

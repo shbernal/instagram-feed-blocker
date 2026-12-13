@@ -140,6 +140,12 @@ describe('Home, narrow layout', () => {
     )
   })
 
+  it('covers the For you dropdown in the header', () => {
+    render(HOME_NARROW_BODY)
+
+    expect(coveredBy(byText('For you'), 'homeFeed')).toBe(true)
+  })
+
   it('leaves the header search box alone and has no rail to hide', () => {
     render(HOME_NARROW_BODY)
     const search = one('input[aria-label="Search input"]')
