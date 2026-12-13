@@ -23,7 +23,7 @@ into Firefox. [Build targets](./build-targets.md) covers what is checked there.
   `vitest.config.ts`.
 - `pnpm e2e` builds and runs the fixture suite. `pnpm e2e:headed` and
   `pnpm e2e:ui` are the headed and UI forms.
-- `pnpm e2e:real:setup` signs the persistent profile in to Instagram.
+- `mise run e2e:real:setup` signs the persistent profile in to Instagram.
 - `pnpm e2e:real` builds and runs the real-site lane.
 - `pnpm e2e:real:open` opens the profile for a look, and
   `pnpm e2e:real:open:extension` does the same with `dist/` loaded.
@@ -132,9 +132,12 @@ do not run under test, and the error path of a refused `play()` on restore.
 
 ### Signing in
 
-`pnpm e2e:real:setup` opens a persistent Chromium profile at
-`.e2e/instagram-real-profile` and signs it in with `INSTAGRAM_EMAIL` and
-`INSTAGRAM_PASSWORD` from `.env`, using a test account. Tracing, screenshots and
+`mise run e2e:real:setup` opens a persistent Chromium profile at
+`.e2e/instagram-real-profile` and signs it in to a test account.
+The task runs `pnpm e2e:real:setup` under fnox with `INSTAGRAM_EMAIL` and
+`INSTAGRAM_PASSWORD` from the global store; `fnox get INSTAGRAM_EMAIL` shows
+which account it is. Without them, plain `pnpm e2e:real:setup` waits for a
+sign-in typed into the window. Tracing, screenshots and
 video are off for that run, because a trace records typed text. If Instagram
 asks for a verification code, type it into the window or write it to
 `.e2e/instagram-verification-code`, which the run watches. A refused login ends

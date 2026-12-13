@@ -92,7 +92,7 @@ submission hurdle. See
 [Source code submission](../amo/source-submission.md) and
 [Data collection](../amo/data-collection.md).
 
-`pnpm publish:amo --check` re-proves the credentials on their own: one
+`mise run amo -- --check` re-proves the credentials on their own: one
 authenticated `GET`, printing the account it resolved to. `--plan` reads AMO and
 prints the writes a real run would make. `--dry-run` makes no authenticated call
 at all.
@@ -138,6 +138,22 @@ service account. Adding a repository means editing that condition **and** adding
 its `principalSet` to the service account's `roles/iam.workloadIdentityUser`
 binding.
 
+## Local credentials
+
+The repository holds no credentials. The ones local commands read live in the
+global fnox store, and `mise.toml` defines a task for each command that hands it
+only its own. Extra arguments go after `--`.
+
+- `mise run amo -- <flags>` runs `pnpm publish:amo` with
+  `MOZILLA_ADDON_JWT_ISSUER` and `MOZILLA_ADDON_JWT_SECRET`, the same
+  account-scoped pair as the GitHub secrets. `--dry-run` needs neither, so
+  plain `pnpm publish:amo --dry-run` works too.
+- `mise run e2e:real:setup` runs `pnpm e2e:real:setup` with `INSTAGRAM_EMAIL`
+  and `INSTAGRAM_PASSWORD`, the test account's login.
+
+The Chrome Web Store and GCP identifiers exist only as the GitHub variables
+above. Nothing local reads them.
+
 ## The first release
 
 AMO needs nothing prepared: a `PUT` on the guid creates the add-on, and the
@@ -166,7 +182,7 @@ human can create one, so before the first release:
    ```
 
 3. For a content-script, selector or popup change, run the real-site lane:
-   `pnpm e2e:real`, with a session from `pnpm e2e:real:setup`.
+   `pnpm e2e:real`, with a session from `mise run e2e:real:setup`.
 4. Check whether `store/description.txt` or `store/screenshots/` need to change
    for what shipped. `store/` is shared: an edit there is a queued AMO change as
    well as a Chrome dashboard paste. `pnpm store:shots` rebuilds the screenshot
